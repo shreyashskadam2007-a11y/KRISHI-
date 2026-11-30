@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KRISHI.AI</title><meta name="theme-color" content="#2e7d32">
+<style>
+:root{--g:#2e7d32;--gd:#1b5e20;--bg:#f6f3e8;--earth:#8d6e3f;--card:#fff;--tx:#1f2a1f;--red:#b3261e;--amber:#b26a00}
+*{box-sizing:border-box}body{margin:0;font:18px/1.5 system-ui,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--g);color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:5}
+header b{flex:1;font-size:20px}header select{font-size:16px;padding:6px;border-radius:8px;border:0}
+main{max-width:640px;margin:0 auto;padding:14px}.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 4px #0002}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;min-height:52px;cursor:pointer;background:var(--g);color:#fff;width:100%;margin:6px 0;display:block;text-align:center;text-decoration:none}
+button.sec{background:#fff;color:var(--gd);border:2px solid var(--g)}button.earth{background:var(--earth)}button.sm{width:auto;min-height:40px;padding:8px 14px;display:inline-block}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f9a825;outline-offset:2px}
+label{display:block;font-weight:600;margin-top:12px}input,select{font:inherit;width:100%;padding:12px;border:2px solid #c9c2a8;border-radius:12px;background:#fff}
+.err{color:var(--red);font-size:15px}.note{background:#fff8e1;border-left:5px solid var(--amber);padding:10px 12px;border-radius:8px;font-size:15px;margin:10px 0}
+.ok{background:#e8f5e9;border-left:5px solid var(--g)}.bad{background:#fdecea;border-left-color:var(--red)}
+.big{font-size:22px;padding:22px}.chat{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.m{padding:10px 14px;border-radius:14px;max-width:88%}.m.a{background:#e8f5e9;align-self:flex-start}.m.u{background:#efe5cc;align-self:flex-end}
+.mic{width:96px;height:96px;border-radius:50%;margin:10px auto;font-size:40px;padding:0}.mic.on{background:var(--red);animation:p 1s infinite}@keyframes p{50%{transform:scale(1.08)}}
+.row{display:flex;gap:8px}.row>*{flex:1}.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs div{position:relative}.thumbs img{width:100px;height:100px;object-fit:cover;border-radius:10px}
+.thumbs button{position:absolute;top:2px;right:2px;width:32px;min-height:32px;padding:0;border-radius:50%;background:var(--red);margin:0}
+.tl{list-style:none;padding:0;margin:8px 0}.tl li{padding:6px 0 6px 34px;position:relative;color:#777}.tl li:before{content:"○";position:absolute;left:6px;font-size:22px;line-height:1.2}
+.tl li.d{color:var(--gd)}.tl li.d:before{content:"●";color:var(--g)}.tl li.c{font-weight:700;color:var(--tx)}
+.bar{background:#e0dccb;border-radius:6px;overflow:hidden;margin:3px 0}.bar i{display:block;background:var(--g);color:#fff;padding:2px 8px;font-size:14px;font-style:normal;min-width:24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#fff;border-radius:12px;padding:10px;text-align:center}.stats b{font-size:26px;display:block}
+.tag{display:inline-block;background:#efe5cc;border-radius:8px;padding:1px 8px;font-size:13px}.steps{font-size:14px;color:#555}
+#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;font:14px/1.5 sans-serif;color:#000}#printArea img{width:160px;margin:4px}}
+</style></head><body>
+<header><b>🌾 KRISHI.AI</b><select id="lang" aria-label="Language / भाषा"><option value="mr">मराठी</option><option value="hi">हिन्दी</option><option value="en">English</option></select></header>
+<main id="app"></main><div id="printArea"></div>
+<script>
+const T={
+mr:{tag:"शेतकऱ्यांसाठी आवाजाने पीक नुकसान नोंद",proto:"हे प्रोटोटाइप आहे. येथे तयार केलेला अहवाल अधिकृत सरकारी अर्ज नाही आणि मदतीची हमी देत नाही.",start:"सुरू करा",report:"पीक नुकसान नोंदवा",track:"माझा अहवाल पाहा",schemes:"शासकीय योजना",admin:"प्रशासक (डेमो)",back:"मागे",next:"पुढे",home:"मुख्यपृष्ठ",
+speak:"बोला किंवा लिहा",send:"पाठवा",typeHere:"येथे लिहा…",tapMic:"बोलण्यासाठी माइक दाबा",listening:"ऐकत आहे… थांबण्यासाठी दाबा",noMic:"या ब्राउझरमध्ये आवाज ओळख उपलब्ध नाही. कृपया लिहा.",micDenied:"माइकची परवानगी नाकारली. कृपया लिहा किंवा परवानगी द्या.",noSpeech:"काही ऐकू आले नाही. पुन्हा प्रयत्न करा.",stop:"आवाज थांबवा",cont:"फॉर्म भरणे सुरू ठेवा",
+name:"शेतकऱ्याचे नाव",mobile:"मोबाईल नंबर (१० अंक)",village:"गाव",taluka:"तालुका",district:"जिल्हा",crop:"पीक",area:"बाधित क्षेत्र (एकर)",disaster:"आपत्तीचा प्रकार",date:"अंदाजे तारीख",damage:"नुकसान अंदाजे (%)",choose:"निवडा",
+s0:"तुमची माहिती",s1:"शेताचे ठिकाण",s2:"पीक व नुकसान",s3:"फोटो",s4:"स्थान",s5:"तपासा व पुष्टी करा",
+camera:"📷 कॅमेरा",gallery:"🖼 फोटो निवडा",remove:"काढा",aiNote:"AI निरीक्षण केवळ प्राथमिक आहे आणि अधिकृत पडताळणीच्या अधीन आहे. सध्या कोणतेही AI मॉडेल जोडलेले नाही.",
+shareLoc:"📍 माझे स्थान शेअर करा",manual:"किंवा स्थानाचे वर्णन लिहा (उदा. गट क्र., मंदिराजवळ)",locWhy:"तुम्ही बटण दाबल्यावरच स्थान विचारले जाईल.",locFail:"स्थान मिळाले नाही. कृपया स्वतः लिहा.",openMap:"नकाशावर पाहा",
+insured:"पीक विमा आहे का?",yes:"होय",no:"नाही",unsure:"माहीत नाही",noBank:"बँक खाते/विमा क्रमांक येथे लिहू नका. ते फक्त अधिकाऱ्यांना द्या.",
+confirm:"वरील माहिती बरोबर आहे",submit:"अहवाल जमा करा",edit:"बदला",submitting:"जमा होत आहे…",
+done:"अहवाल तयार झाला",yourId:"तुमचा ट्रॅकिंग क्रमांक",nextStep:"पुढचे पाऊल: हा क्रमांक जपून ठेवा. पडताळणीची स्थिती येथे पाहता येईल. अधिकृत अर्जासाठी कृषी कार्यालयाशी संपर्क करा.",pdf:"PDF डाउनलोड (प्रिंट → PDF जतन)",
+trackQ:"ट्रॅकिंग क्रमांक किंवा मोबाईल नंबर",search:"शोधा",none:"कोणताही अहवाल सापडला नाही.",loading:"लोड होत आहे…",offline:"सर्व्हरशी संपर्क होत नाही. सर्व्हर सुरू आहे का ते तपासा.",
+submitted:"अहवाल जमा",verification:"पडताळणी प्रलंबित",inspection:"शेत तपासणी",review:"अर्ज छाननीत",decision:"मंजूर / नामंजूर",approved:"मंजूर",rejected:"नामंजूर",
+heavy_rain:"अतिवृष्टी",flood:"पूर",drought:"दुष्काळ",hailstorm:"गारपीट",other:"इतर",
+illus:"ही माहिती उदाहरणात्मक आहे. कृपया अधिकृत स्रोतावर खात्री करा.",elig:"पात्रता",docs:"कागदपत्रे",how:"अर्ज कसा करावा",link:"अधिकृत संकेतस्थळ",
+login:"लॉगिन",user:"वापरकर्ता",pass:"पासवर्ड",demoCreds:"डेमो प्रवेश: admin / demo123 (केवळ चाचणीसाठी)",total:"एकूण",pending:"प्रलंबित",verified:"पडताळलेले",byD:"आपत्तीनुसार",byDist:"जिल्ह्यानुसार",recent:"अलीकडील अर्ज",setStatus:"स्थिती बदला",update:"अद्ययावत करा",updated:"स्थिती बदलली",sample:"नमुना डेटा",logout:"बाहेर पडा",
+A:{hi:"नमस्कार! तुमचे पीक नुकसान सांगा. तुम्ही बोलू किंवा लिहू शकता.",ack:"तुमच्या पिकाचे नुकसान झाल्याचे ऐकून वाईट वाटले. नुकसान अहवाल तयार करण्यात मी मदत करतो.",disaster:"कोणती आपत्ती आली? (अतिवृष्टी, पूर, दुष्काळ, गारपीट)",crop:"कोणत्या पिकाचे नुकसान झाले?",village:"कृपया तुमचे गाव सांगा.",area:"किती क्षेत्राचे (एकर) नुकसान झाले?",damage:"अंदाजे किती टक्के नुकसान झाले?",done:"धन्यवाद! मूलभूत माहिती मिळाली. आता नाव, मोबाईल, फोटो इत्यादी भरू.",ok:"ठीक आहे.",bad:"समजले नाही. कृपया पुन्हा सांगा."}},
+hi:{tag:"किसानों के लिए आवाज़ से फसल नुकसान रिपोर्ट",proto:"यह प्रोटोटाइप है। यहाँ बनी रिपोर्ट आधिकारिक सरकारी आवेदन नहीं है और सहायता की गारंटी नहीं देती।",start:"शुरू करें",report:"फसल नुकसान दर्ज करें",track:"मेरी रिपोर्ट देखें",schemes:"सरकारी योजनाएँ",admin:"एडमिन (डेमो)",back:"वापस",next:"आगे",home:"मुख्य पृष्ठ",
+speak:"बोलें या लिखें",send:"भेजें",typeHere:"यहाँ लिखें…",tapMic:"बोलने के लिए माइक दबाएँ",listening:"सुन रहा है… रोकने के लिए दबाएँ",noMic:"इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं। कृपया लिखें।",micDenied:"माइक की अनुमति नहीं मिली। कृपया लिखें या अनुमति दें।",noSpeech:"कुछ सुनाई नहीं दिया। फिर कोशिश करें।",stop:"आवाज़ रोकें",cont:"फ़ॉर्म भरना जारी रखें",
+name:"किसान का नाम",mobile:"मोबाइल नंबर (10 अंक)",village:"गाँव",taluka:"तालुका",district:"जिला",crop:"फसल",area:"प्रभावित क्षेत्र (एकड़)",disaster:"आपदा का प्रकार",date:"अनुमानित तारीख",damage:"अनुमानित नुकसान (%)",choose:"चुनें",
+s0:"आपकी जानकारी",s1:"खेत का स्थान",s2:"फसल और नुकसान",s3:"फोटो",s4:"लोकेशन",s5:"जाँचें और पुष्टि करें",
+camera:"📷 कैमरा",gallery:"🖼 फोटो चुनें",remove:"हटाएँ",aiNote:"AI अवलोकन केवल प्रारंभिक है और आधिकारिक सत्यापन के अधीन है। अभी कोई AI मॉडल जुड़ा नहीं है।",
+shareLoc:"📍 मेरी लोकेशन साझा करें",manual:"या स्थान का विवरण लिखें (जैसे गट नं., मंदिर के पास)",locWhy:"बटन दबाने पर ही लोकेशन माँगी जाएगी।",locFail:"लोकेशन नहीं मिली। कृपया खुद लिखें।",openMap:"नक्शे पर देखें",
+insured:"क्या फसल बीमा है?",yes:"हाँ",no:"नहीं",unsure:"पता नहीं",noBank:"बैंक खाता/बीमा नंबर यहाँ न लिखें। केवल अधिकारियों को दें।",
+confirm:"ऊपर की जानकारी सही है",submit:"रिपोर्ट जमा करें",edit:"बदलें",submitting:"जमा हो रहा है…",
+done:"रिपोर्ट तैयार हुई",yourId:"आपका ट्रैकिंग नंबर",nextStep:"अगला कदम: यह नंबर सुरक्षित रखें। सत्यापन की स्थिति यहाँ देखें। आधिकारिक आवेदन के लिए कृषि कार्यालय से संपर्क करें।",pdf:"PDF डाउनलोड (प्रिंट → PDF सहेजें)",
+trackQ:"ट्रैकिंग नंबर या मोबाइल नंबर",search:"खोजें",none:"कोई रिपोर्ट नहीं मिली।",loading:"लोड हो रहा है…",offline:"सर्वर से संपर्क नहीं हो पा रहा। जाँचें कि सर्वर चालू है।",
+submitted:"रिपोर्ट जमा",verification:"सत्यापन लंबित",inspection:"खेत निरीक्षण",review:"आवेदन समीक्षा में",decision:"स्वीकृत / अस्वीकृत",approved:"स्वीकृत",rejected:"अस्वीकृत",
+heavy_rain:"अतिवृष्टि",flood:"बाढ़",drought:"सूखा",hailstorm:"ओलावृष्टि",other:"अन्य",
+illus:"यह जानकारी उदाहरण मात्र है। कृपया आधिकारिक स्रोत से पुष्टि करें।",elig:"पात्रता",docs:"दस्तावेज़",how:"आवेदन कैसे करें",link:"आधिकारिक वेबसाइट",
+login:"लॉगिन",user:"उपयोगकर्ता",pass:"पासवर्ड",demoCreds:"डेमो एक्सेस: admin / demo123 (केवल परीक्षण)",total:"कुल",pending:"लंबित",verified:"सत्यापित",byD:"आपदा अनुसार",byDist:"जिला अनुसार",recent:"हाल के आवेदन",setStatus:"स्थिति बदलें",update:"अपडेट करें",updated:"स्थिति बदली",sample:"नमूना डेटा",logout:"लॉग आउट",
+A:{hi:"नमस्ते! अपनी फसल का नुकसान बताइए। आप बोल या लिख सकते हैं।",ack:"आपकी फसल के नुकसान का सुनकर दुख हुआ। मैं नुकसान रिपोर्ट बनाने में मदद करता हूँ।",disaster:"कौन सी आपदा आई? (अतिवृष्टि, बाढ़, सूखा, ओलावृष्टि)",crop:"किस फसल का नुकसान हुआ?",village:"कृपया अपना गाँव बताइए।",area:"कितने क्षेत्र (एकड़) में नुकसान हुआ?",damage:"अनुमानित कितने प्रतिशत नुकसान हुआ?",done:"धन्यवाद! बुनियादी जानकारी मिल गई। अब नाम, मोबाइल, फोटो आदि भरेंगे।",ok:"ठीक है।",bad:"समझ नहीं आया। कृपया दोबारा बताइए।"}},
+en:{tag:"Voice-first crop damage reporting for farmers",proto:"This is a prototype. Reports made here are NOT official government applications and do not guarantee any compensation.",start:"Get Started",report:"Report Crop Damage",track:"Track My Report",schemes:"Government Schemes",admin:"Admin (demo)",back:"Back",next:"Next",home:"Home",
+speak:"Speak or type",send:"Send",typeHere:"Type here…",tapMic:"Tap the mic to speak",listening:"Listening… tap to stop",noMic:"Voice recognition is not supported in this browser. Please type.",micDenied:"Microphone permission denied. Please type or allow the microphone.",noSpeech:"Nothing heard. Please try again.",stop:"Stop audio",cont:"Continue to form",
+name:"Farmer name",mobile:"Mobile number (10 digits)",village:"Village",taluka:"Taluka",district:"District",crop:"Crop",area:"Affected area (acres)",disaster:"Type of disaster",date:"Approximate date",damage:"Estimated damage (%)",choose:"Choose",
+s0:"About you",s1:"Farm location",s2:"Crop and damage",s3:"Photos",s4:"Location",s5:"Review and confirm",
+camera:"📷 Camera",gallery:"🖼 Choose photo",remove:"Remove",aiNote:"Any AI observation is preliminary and subject to official verification. No AI model is connected in this prototype.",
+shareLoc:"📍 Share my location",manual:"Or describe the location (e.g. survey no., near temple)",locWhy:"Location is requested only after you tap the button.",locFail:"Could not get location. Please type it instead.",openMap:"View on map",
+insured:"Do you have crop insurance?",yes:"Yes",no:"No",unsure:"Not sure",noBank:"Do not enter bank account or policy numbers here. Share them only with officials.",
+confirm:"The details above are correct",submit:"Submit report",edit:"Edit",submitting:"Submitting…",
+done:"Report prepared",yourId:"Your tracking ID",nextStep:"Next step: keep this ID safe and check status here. Contact your agriculture office for an official application.",pdf:"Download PDF (Print → Save as PDF)",
+trackQ:"Tracking ID or mobile number",search:"Search",none:"No report found.",loading:"Loading…",offline:"Cannot reach the server. Check that it is running.",
+submitted:"Report Submitted",verification:"Verification Pending",inspection:"Field Inspection",review:"Application Under Review",decision:"Approved / Rejected",approved:"Approved",rejected:"Rejected",
+heavy_rain:"Heavy rain",flood:"Flood",drought:"Drought",hailstorm:"Hailstorm",other:"Other",
+illus:"Illustrative sample information. Verify with official sources.",elig:"Eligibility",docs:"Documents",how:"How to apply",link:"Official website",
+login:"Log in",user:"Username",pass:"Password",demoCreds:"Demo access: admin / demo123 (testing only)",total:"Total",pending:"Pending",verified:"Verified",byD:"By disaster",byDist:"By district",recent:"Recent applications",setStatus:"Change status",update:"Update",updated:"Status updated",sample:"Sample data",logout:"Log out",
+A:{hi:"Hello! Tell me about your crop damage. You can speak or type.",ack:"I'm sorry to hear about your crop loss. I'll help you prepare a damage report.",disaster:"Which disaster was it? (heavy rain, flood, drought, hailstorm)",crop:"Which crop was damaged?",village:"Please tell me your village.",area:"How much area (acres) was damaged?",damage:"About what percent is damaged?",done:"Thank you! I have the basics. Next: name, mobile, photos and more.",ok:"Okay.",bad:"I did not understand. Please say it again."}}};
+const SP={mr:'mr-IN',hi:'hi-IN',en:'en-IN'};
+Object.assign(T.mr.A,{consent:"मी पुढे जाऊन अहवाल भरू का? कृपया 'होय' किंवा 'नाही' म्हणा.",consentAgain:"कृपया 'होय' किंवा 'नाही' म्हणा. पुढे जाऊ का?",declined:"ठीक आहे. तुम्हाला हवे तेव्हा पुन्हा सुरू करू शकता.",taluka:"तुमचा तालुका कोणता?",district:"तुमचा जिल्हा कोणता?",date:"नुकसान कधी झाले? आज, काल, किंवा तारीख सांगा.",dateBad:"तारीख समजली नाही. आज, काल, किंवा तारीख (उदा. १२-०९-२०२६) सांगा.",name:"तुमचे नाव सांगा.",mobile:"तुमचा १० अंकी मोबाईल नंबर सांगा.",mobileBad:"मोबाईल नंबर १० अंकी हवा आणि ६ ते ९ पासून सुरू व्हावा. कृपया पुन्हा सांगा.",done:"धन्यवाद! सर्व माहिती मिळाली. आता फोटो जोडूया."});
+Object.assign(T.mr,{p0:"कृपया नाव आणि मोबाईल नंबर भरा आणि 'पुढे' दाबा.",p1:"कृपया गाव, तालुका आणि जिल्हा तपासा आणि 'पुढे' दाबा.",p2:"कृपया पीक, क्षेत्र, आपत्ती, तारीख आणि नुकसानीचे टक्के तपासा आणि 'पुढे' दाबा.",p3:"आता पिकाचा फोटो जोडा. कॅमेरा किंवा फोटो निवडा बटण दाबा, मग 'पुढे' दाबा.",p4:"आता 'माझे स्थान शेअर करा' बटण दाबा, किंवा स्थान लिहा, मग 'पुढे' दाबा.",p5:"कृपया सर्व माहिती तपासा. बरोबर असल्यास पुष्टीचा चौकोन निवडा आणि 'अहवाल जमा करा' दाबा.",auto:"आपोआप ऐका",readAloud:"🔊 वाचून दाखवा",noVoice:"या भाषेचा आवाज या संगणकावर मिळाला नाही. Windows Settings > Time & language > Speech मध्ये आवाज जोडा, किंवा Edge वापरा."});
+Object.assign(T.hi.A,{consent:"क्या मैं आगे बढ़कर रिपोर्ट बनाऊँ? कृपया 'हाँ' या 'नहीं' कहें।",consentAgain:"कृपया 'हाँ' या 'नहीं' कहें। क्या आगे बढ़ूँ?",declined:"ठीक है। आप जब चाहें फिर शुरू कर सकते हैं।",taluka:"आपका तालुका कौन सा है?",district:"आपका जिला कौन सा है?",date:"नुकसान कब हुआ? आज, कल, या तारीख बताइए।",dateBad:"तारीख समझ नहीं आई। आज, कल, या तारीख (जैसे 12-09-2026) बताइए।",name:"कृपया अपना नाम बताइए।",mobile:"कृपया अपना 10 अंकों का मोबाइल नंबर बताइए।",mobileBad:"मोबाइल नंबर 10 अंकों का हो और 6 से 9 से शुरू हो। कृपया फिर बताइए।",done:"धन्यवाद! सारी जानकारी मिल गई। अब फोटो जोड़ते हैं।"});
+Object.assign(T.hi,{p0:"कृपया नाम और मोबाइल नंबर भरें और 'आगे' दबाएँ।",p1:"कृपया गाँव, तालुका और जिला जाँचें और 'आगे' दबाएँ।",p2:"कृपया फसल, क्षेत्र, आपदा, तारीख और नुकसान का प्रतिशत जाँचें और 'आगे' दबाएँ।",p3:"अब फसल का फोटो जोड़ें। कैमरा या फोटो चुनें बटन दबाएँ, फिर 'आगे' दबाएँ।",p4:"अब 'मेरी लोकेशन साझा करें' बटन दबाएँ, या स्थान लिखें, फिर 'आगे' दबाएँ।",p5:"कृपया सारी जानकारी जाँचें। सही हो तो पुष्टि का बॉक्स चुनें और 'रिपोर्ट जमा करें' दबाएँ।",auto:"अपने आप सुनें",readAloud:"🔊 पढ़कर सुनाएँ",noVoice:"इस भाषा की आवाज़ इस कंप्यूटर पर नहीं मिली। Windows Settings > Time & language > Speech में आवाज़ जोड़ें, या Edge इस्तेमाल करें।"});
+Object.assign(T.en.A,{consent:"Shall I go ahead and prepare the report? Please say yes or no.",consentAgain:"Please say yes or no. Shall I proceed?",declined:"Okay. You can start again whenever you like.",taluka:"What is your taluka?",district:"What is your district?",date:"When did the damage happen? Say today, yesterday, or a date.",dateBad:"I did not get the date. Say today, yesterday, or a date like 12-09-2026.",name:"Please tell me your name.",mobile:"Please say your 10-digit mobile number.",mobileBad:"The mobile number must have 10 digits and start with 6 to 9. Please say it again.",done:"Thank you! I have all the details. Now let's add a photo."});
+Object.assign(T.en,{p0:"Please enter your name and mobile number, then press Next.",p1:"Please check your village, taluka and district, then press Next.",p2:"Please check the crop, area, disaster, date and damage percent, then press Next.",p3:"Now add a photo of the crop. Press Camera or Choose photo, then press Next.",p4:"Now press Share my location, or type the location, then press Next.",p5:"Please check all the details. If correct, tick the confirmation box and press Submit report.",auto:"Listen automatically",readAloud:"🔊 Read aloud",noVoice:"No voice for this language was found on this computer. Add one in Windows Settings > Time & language > Speech, or use Edge."});
+Object.assign(T.mr,{illusTag:"उदाहरणात्मक – पडताळणी आवश्यक",verifyTop:"⚠ ही सर्व योजना माहिती नमुना/उदाहरणात्मक आहे. ती अधिकृत नाही. अर्ज करण्यापूर्वी अधिकृत संकेतस्थळ किंवा कृषी कार्यालयात पडताळा.",verifyCard:"उदाहरणात्मक माहिती. पात्रता, कागदपत्रे व तारखा अधिकृत स्रोतावर पडताळा.",schCount:"योजना"});
+Object.assign(T.hi,{illusTag:"उदाहरण – सत्यापन आवश्यक",verifyTop:"⚠ यह सारी योजना जानकारी नमूना/उदाहरण है, आधिकारिक नहीं। आवेदन से पहले आधिकारिक वेबसाइट या कृषि कार्यालय में जाँच करें।",verifyCard:"उदाहरण जानकारी। पात्रता, दस्तावेज़ और तारीखें आधिकारिक स्रोत से जाँचें।",schCount:"योजनाएँ"});
+Object.assign(T.en,{illusTag:"Illustrative – verify",verifyTop:"⚠ All scheme information here is a sample for illustration, not official. Verify on the official website or at the agriculture office before applying.",verifyCard:"Illustrative information. Verify eligibility, documents and dates with the official source.",schCount:"schemes"});
+const DIS=['heavy_rain','flood','drought','hailstorm','other'],STAT=['submitted','verification','inspection','review','approved','rejected'];
+const CROPS=[['soybean','सोयाबीन','सोयाबीन',/सोयाबीन|soy/i],['cotton','कापूस','कपास',/कापूस|कपास|cotton/i],['tur','तूर','अरहर',/तूर|अरहर|tur\b/i],['sugarcane','ऊस','गन्ना',/ऊस|गन्ना|sugarcane/i],['onion','कांदा','प्याज',/कांदा|प्याज|onion/i],['grapes','द्राक्ष','अंगूर',/द्राक्ष|अंगूर|grape/i],['maize','मका','मक्का',/मका|मक्का|maize/i],['jowar','ज्वारी','ज्वार',/ज्वारी|ज्वार|jowar/i],['wheat','गहू','गेहूं',/गहू|गेहूं|wheat/i],['bajra','बाजरी','बाजरा',/बाजरी|बाजरा|bajra/i]];
+let S={auto:true,stage:null,lang:'mr',screen:'welcome',step:0,F:{insured:'unsure',photos:[]},err:{},chat:[],await:null,busy:false,msg:null,rec:null,listening:false,adm:null,track:null,sel:null};
+const t=k=>(T[S.lang][k]??T.en[k]??k),A=k=>T[S.lang].A[k]||T.en.A[k],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+async function api(p,o={}){let r;try{r=await fetch(p,{...o,headers:{'Content-Type':'application/json',...(S.adm?{'x-admin-token':S.adm}:{}),...o.headers}})}catch{throw new Error(t('offline'))}
+ let j={};try{j=await r.json()}catch{}if(!r.ok){const e=new Error(j.error||'Error '+r.status);e.fields=j.fields;e.status=r.status;throw e}return j}
+const go=(s,x={})=>{S.screen=s;S.msg=null;Object.assign(S,x);render();scrollTo(0,0)};
+const flash=(c,m)=>{S.msg={c,m}};const noteBox=()=>S.msg?`<div class="note ${S.msg.c}" role="alert">${esc(S.msg.m)}</div>`:'';
+const back=(to='home')=>`<button class="sec" data-act="go" data-to="${to}">← ${t('back')}</button>`;
+/* ---------- speech ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let VO=[];if('speechSynthesis' in window){const lv=()=>{VO=speechSynthesis.getVoices()};lv();speechSynthesis.onvoiceschanged=lv}
+function voiceFor(){const p=SP[S.lang].slice(0,2),m=c=>VO.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(c));return m(p)||(p==='mr'?m('hi'):null)||null}
+function speak(txt,after){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt),v=voiceFor();if(v){u.voice=v;u.lang=v.lang}else u.lang=SP[S.lang];
+ u.onend=()=>{if(SR&&after&&S.auto&&S.screen==='voice'&&!S.listening)setTimeout(toggleMic,300)};speechSynthesis.speak(u)}
+function toggleMic(){if(!SR){flash('bad',t('noMic'));return render()}
+ if(S.listening){S.rec&&S.rec.stop();return}
+ window.speechSynthesis&&speechSynthesis.cancel();const r=new SR();r.lang=SP[S.lang];r.interimResults=false;S.rec=r;S.listening=true;
+ r.onresult=e=>{S.listening=false;onUser(e.results[0][0].transcript)};
+ r.onerror=e=>{S.listening=false;flash('bad',e.error==='not-allowed'||e.error==='service-not-allowed'?t('micDenied'):e.error==='no-speech'?t('noSpeech'):t('noMic'));render()};
+ r.onend=()=>{if(S.listening){S.listening=false;render()}};
+ try{r.start();render()}catch{S.listening=false;flash('bad',t('noMic'));render()}}
+/* ---------- deterministic assistant (no AI model) ---------- */
+const dig=s=>s.replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d));
+function parse(txt){const x=dig(txt),F=S.F,f={};
+ if(/गारपीट|गारा|ओले|ओला|hail/i.test(x))f.disaster='hailstorm';else if(/पूर(?!्)|बाढ|flood/i.test(x))f.disaster='flood';else if(/दुष्काळ|सूखा|सुखा|कोरडा|drought/i.test(x))f.disaster='drought';else if(/अतिवृष्टी|अतिवृष्टि|पाऊस|पावसा|बारिश|वर्षा|rain/i.test(x))f.disaster='heavy_rain';
+ const c=CROPS.find(c=>c[3].test(x));if(c)f.crop=c[{mr:1,hi:2,en:0}[S.lang]];
+ let m=x.match(/(\d+(?:\.\d+)?)\s*(एकर|एकड़|acre|acres|हेक्टर|हेक्टेयर|hectare|ha)/i);if(m){let v=+m[1];if(/हे|ha/i.test(m[2]))v=+(v*2.47).toFixed(2);f.area=v}
+ m=x.match(/(\d+)\s*(%|टक्के|टक्का|प्रतिशत|फीसदी|percent)/i);if(m)f.damage=Math.min(100,+m[1]);
+ if(S.await==='area'&&!f.area&&(m=x.match(/(\d+(?:\.\d+)?)/)))f.area=+m[1];
+ if(S.await==='damage'&&f.damage==null&&(m=x.match(/(\d+)/)))f.damage=Math.min(100,+m[1]);
+ const aw=S.await;
+ if(aw==='event_date'){const d=parseDate(x);if(d)f.event_date=d}
+ if(aw==='mobile'){const n=x.replace(/\D/g,'').slice(-10);if(/^[6-9]\d{9}$/.test(n))f.mobile=n}
+ if((aw==='village'||aw==='taluka'||aw==='district'||aw==='name')&&!Object.keys(f).length){const v=x.replace(/(माझे नाव|माझं नाव|मेरा नाम|my name is|माझे|माझं|मेरा|गाव|गाँव|तालुका|जिल्हा|जिला|आहे|है|my village is|village|district|taluka)/gi,' ').replace(/[.,।]/g,' ').replace(/\s+/g,' ').trim();if(v.length>1&&v.length<60)f[aw]=v}
+ if(S.await==='crop'&&!f.crop&&x.trim().length<40)f.crop=x.trim();
+ return f}
+const ORDER=['disaster','crop','village','taluka','district','area','damage','event_date','name','mobile'],YES=/होय|हो|हां|हाँ|ठीक|चालेल|yes|yeah|ok|sure|proceed/i,NO=/नाही|नको|नहीं|नही|\bno\b|don't/i;
+function parseDate(x){x=dig(x);const f=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};let m;
+ if(/आज|today/i.test(x))return f(0);if(/परवा|day before/i.test(x))return f(2);if(/काल|कल|yesterday/i.test(x))return f(1);
+ if(m=x.match(/(\d+)\s*(दिवस|दिन|day)/i))return f(+m[1]);
+ if(m=x.match(/(\d{1,2})\s*[-\/.\s]\s*(\d{1,2})\s*[-\/.\s]\s*(\d{4})/)){const iso=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`,d=new Date(iso);if(!isNaN(d)&&d<=Date.now())return iso}
+ return null}
+const AQ=k=>A(k==='event_date'?'date':k);
+function say(x,listen){S.chat.push({r:'a',x});render();speak(x,listen)}
+function enterForm(pre){window.speechSynthesis&&speechSynthesis.cancel();const k=[0,1,2].find(i=>Object.keys(check(i)).length);S.step=k==null?3:k;S.err={};S.confirmed=false;go('form');speak((pre?pre+' ':'')+t('p'+S.step))}
+function nextAsk(pre){const miss=ORDER.find(k=>S.F[k]==null||S.F[k]==='');S.await=miss||null;
+ if(miss){S.stage='slots';say(pre+AQ(miss),true)}else{S.stage='done';S.chat.push({r:'a',x:A('done')});enterForm(A('done'))}}
+function onUser(txt){txt=String(txt||'').trim();if(!txt)return;S.chat.push({r:'u',x:txt});
+ if(S.stage==='consent'){if(NO.test(txt)){S.stage='declined';return say(A('declined'))}if(YES.test(txt))return nextAsk(A('ok')+' ');return say(A('consentAgain'),true)}
+ if(S.stage==='declined'||S.stage==='done'){S.stage=null;S.await=null}
+ const f=parse(txt);
+ if(!Object.keys(f).length){const k=S.await;return say((k==='mobile'?A('mobileBad'):k==='event_date'?A('dateBad'):A('bad'))+(k?' '+AQ(k):''),true)}
+ Object.assign(S.F,f);
+ if(S.stage==null){S.stage='consent';return say(A('ack')+' '+A('consent'),true)}
+ nextAsk('')}
+/* ---------- screens ---------- */
+const V={
+welcome:()=>`<div class="card" style="text-align:center"><div style="font-size:64px">🌾</div><h1>KRISHI.AI</h1><p>${t('tag')}</p>
+ <label for="l2">भाषा / Language</label><select id="l2" data-act="lang"><option value="mr">मराठी</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
+ <button class="big" data-act="go" data-to="home">${t('start')}</button></div><div class="note">${t('proto')}</div>`,
+home:()=>`<div class="note">${t('proto')}</div><button class="big" data-act="startReport">🎤 ${t('report')}</button><button class="sec big" data-act="go" data-to="track">🔎 ${t('track')}</button>
+ <button class="sec big" data-act="go" data-to="schemes">🏛 ${t('schemes')}</button><button class="sec sm" data-act="go" data-to="adminLogin">⚙ ${t('admin')}</button>`,
+voice:()=>`${noteBox()}${!('speechSynthesis' in window)||!voiceFor()?`<div class="note">${t('noVoice')}</div>`:''}<div class="card"><div class="chat" id="chat">${S.chat.map(m=>`<div class="m ${m.r}">${esc(m.x)}${m.r==='a'?` <button class="sm sec" style="min-height:30px;padding:2px 8px" data-act="say" data-x="${esc(m.x)}" aria-label="Play">🔊</button>`:''}`+`</div>`).join('')}</div>
+ <button class="mic ${S.listening?'on':''}" data-act="mic" aria-label="${S.listening?t('listening'):t('tapMic')}">🎤</button><p style="text-align:center;margin:0">${S.listening?t('listening'):t('tapMic')}</p>
+ <div class="row" style="margin-top:10px"><input id="txt" placeholder="${t('typeHere')}" aria-label="${t('speak')}" data-enter="send"><button class="sm" style="flex:0 0 auto" data-act="send">${t('send')}</button></div>
+ <button class="sec sm" data-act="stopSay">⏹ ${t('stop')}</button><label style="font-weight:400"><input type="checkbox" data-act="auto" style="width:auto" ${S.auto?'checked':''}> ${t('auto')}</label></div>${S.chat.length>1?`<button data-act="toForm">${t('cont')} →</button>`:''}${back()}`,
+form:()=>{const F=S.F,e=S.err,I=(k,l,ty='text',x='')=>`<label for="f_${k}">${t(l||k)}</label><input id="f_${k}" data-f="${k}" type="${ty}" value="${esc(F[k])}" ${x}>${e[k]?`<div class="err">${esc(e[k])}</div>`:''}`;
+ const st=[`${I('name')}${I('mobile',0,'tel','inputmode="numeric" maxlength="10"')}`,`${I('village')}${I('taluka')}${I('district')}`,
+ `${I('crop',0,'text','list="crops"')}<datalist id="crops">${CROPS.map(c=>`<option value="${c[{mr:1,hi:2,en:0}[S.lang]]}">`).join('')}</datalist>${I('area',0,'number','min="0.1" step="0.1" inputmode="decimal"')}
+ <label for="f_disaster">${t('disaster')}</label><select id="f_disaster" data-f="disaster"><option value="">${t('choose')}</option>${DIS.map(d=>`<option value="${d}" ${F.disaster===d?'selected':''}>${t(d)}</option>`).join('')}</select>${e.disaster?`<div class="err">${esc(e.disaster)}</div>`:''}
+ ${I('event_date','date','date',`max="${new Date().toISOString().slice(0,10)}"`)}${I('damage',0,'number','min="0" max="100" inputmode="numeric"')}`,
+ `<div class="row"><label class="btn" style="margin-top:6px">${t('camera')}<input type="file" accept="image/*" capture="environment" data-act="photo" hidden></label><label class="btn earth" style="margin-top:6px">${t('gallery')}<input type="file" accept="image/jpeg,image/png,image/webp" data-act="photo" hidden></label></div>
+ <div class="thumbs">${F.photos.map((p,i)=>`<div><img src="${p}" alt="photo ${i+1}"><button data-act="rmPhoto" data-i="${i}" aria-label="${t('remove')}">✕</button></div>`).join('')}</div>${e.photos?`<div class="err">${esc(e.photos)}</div>`:''}
+ <div class="note">${t('aiNote')}</div>`,
+ `<p>${t('locWhy')}</p><button data-act="gps">${t('shareLoc')}</button>${F.lat!=null?`<div class="note ok">${(+F.lat).toFixed(5)}, ${(+F.lng).toFixed(5)} · <a href="https://www.openstreetmap.org/?mlat=${F.lat}&mlon=${F.lng}#map=15/${F.lat}/${F.lng}" target="_blank" rel="noopener">${t('openMap')}</a></div>`:''}${e.location?`<div class="err">${esc(e.location)}</div>`:''}${I('loc_text','manual')}`,
+ `${review(F)}<label for="f_insured">${t('insured')}</label><select id="f_insured" data-f="insured">${['yes','no','unsure'].map(v=>`<option value="${v}" ${F.insured===v?'selected':''}>${t(v)}</option>`).join('')}</select><div class="note">${t('noBank')}</div>
+ <label><input type="checkbox" id="cf" style="width:auto" ${S.confirmed?'checked':''} data-act="chk"> ${t('confirm')}</label>${e.confirm?`<div class="err">${esc(e.confirm)}</div>`:''}`];
+ return `${noteBox()}<div class="steps">${S.step+1}/6</div><button class="sec sm" data-act="readStep">${t('readAloud')}</button><div class="card"><h2>${t('s'+S.step)}</h2>${st[S.step]}</div>
+ ${S.step<5?`<button data-act="next">${t('next')} →</button>`:`<button data-act="submit" ${S.busy?'disabled':''}>${S.busy?t('submitting'):'✔ '+t('submit')}</button>`}
+ <button class="sec" data-act="prev">← ${t('back')}</button>`},
+success:()=>`<div class="card" style="text-align:center"><div style="font-size:56px">✅</div><h2>${t('done')}</h2><p>${t('yourId')}</p><h1 style="font-family:monospace;color:var(--gd)">${esc(S.done)}</h1><p>${t('nextStep')}</p>
+ <button data-act="pdf">📄 ${t('pdf')}</button><button class="sec" data-act="trackDone">🔎 ${t('track')}</button></div><div class="note">${t('proto')}</div>${back()}`,
+track:()=>`${noteBox()}<div class="card"><label for="tq">${t('trackQ')}</label><input id="tq" value="${esc(S.tq||'')}" data-enter="search"><button data-act="search">${t('search')}</button></div>
+ ${S.track===null?'':S.track==='load'?`<p>${t('loading')}</p>`:S.track.length?S.track.map(r=>`<div class="card"><b style="font-family:monospace">${esc(r.id)}</b> ${r.is_sample?`<span class="tag">${t('sample')}</span>`:''}<br>${esc(r.crop)} · ${t(r.disaster)} · ${esc(r.village)}, ${esc(r.district)}${timeline(r)}<button class="sec sm" data-act="pdfR" data-id="${esc(r.id)}">📄 PDF</button></div>`).join(''):`<div class="note">${t('none')}</div>`}${back()}`,
+schemes:()=>`<div class="note bad" role="note"><b>${t('verifyTop')}</b></div>${(S.sch||[]).map(x=>`<div class="card"><h3>${esc(x.name[S.lang])}</h3><span class="tag">${t('illusTag')}</span>
+ <p><b>${t('elig')}:</b><br>${esc(x.eligibility[S.lang])}</p><p><b>${t('docs')}:</b></p><ul>${x.documents[S.lang].map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
+ <p><b>${t('how')}:</b></p><ol>${x.steps[S.lang].map(d=>`<li>${esc(d)}</li>`).join('')}</ol><div class="note">${t('verifyCard')}</div>
+ <a class="btn sec" style="background:#fff;color:var(--gd);border:2px solid var(--g)" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${t('link')} ↗ <small>${esc(x.link.replace('https://',''))}</small></a></div>`).join('')||`<p>${S.err.sch?esc(S.err.sch):t('loading')}</p>`}${back()}`,
+adminLogin:()=>`${noteBox()}<div class="card"><h2>${t('admin')}</h2><div class="note">${t('demoCreds')}</div><label for="au">${t('user')}</label><input id="au" autocomplete="username"><label for="ap">${t('pass')}</label><input id="ap" type="password" data-enter="login" autocomplete="current-password"><button data-act="login">${t('login')}</button></div>${back()}`,
+admin:()=>{const s=S.stats,mx=a=>Math.max(1,...a.map(x=>x.n));return `${noteBox()}<div class="stats">${[['total',s.total],['pending',s.pending],['verified',s.verified],['approved',s.approved],['rejected',s.rejected]].map(([k,v])=>`<div><b>${v}</b>${t(k)}</div>`).join('')}</div>
+ <div class="card"><b>${t('byD')}</b>${s.byDisaster.map(x=>`<div class="bar"><i style="width:${x.n/mx(s.byDisaster)*100}%">${t(x.k)} ${x.n}</i></div>`).join('')}<b>${t('byDist')}</b>${s.byDistrict.map(x=>`<div class="bar"><i style="width:${x.n/mx(s.byDistrict)*100}%">${esc(x.k)} ${x.n}</i></div>`).join('')}</div>
+ <h3>${t('recent')}</h3>${S.reps.map(r=>`<div class="card"><b style="font-family:monospace">${esc(r.id)}</b> ${r.is_sample?`<span class="tag">${t('sample')}</span>`:''}<br>${esc(r.crop)} · ${t(r.disaster)} · ${esc(r.district)} · <b>${t(r.status)}</b><button class="sec sm" data-act="detail" data-id="${esc(r.id)}">▶</button></div>`).join('')}<button class="sec" data-act="logout">${t('logout')}</button>`},
+detail:()=>{const r=S.sel;return `${noteBox()}<div class="card"><h3 style="font-family:monospace">${esc(r.id)}</h3>${r.is_sample?`<span class="tag">${t('sample')}</span>`:''}${review(r,1)}${r.photos.map(p=>`<img src="${esc(p)}" style="width:100%;border-radius:10px;margin:4px 0" alt="photo">`).join('')}${r.ai_note?`<div class="note">${esc(r.ai_note)}</div>`:''}${timeline(r)}
+ <label for="st">${t('setStatus')}</label><select id="st">${STAT.map(x=>`<option value="${x}" ${r.status===x?'selected':''}>${t(x)}</option>`).join('')}</select><button data-act="setStatus">${t('update')}</button></div><button class="sec" data-act="adminHome">← ${t('back')}</button>`}};
+function review(F,adm){const rows=[['name',F.name],['mobile',F.mobile],['village',F.village],['taluka',F.taluka],['district',F.district],['crop',F.crop],['area',F.area],['disaster',F.disaster?t(F.disaster):''],['date',F.event_date],['damage',F.damage!=null&&F.damage!==''?F.damage+'%':''],['insured',t(F.insured||'unsure')],['s4',F.lat!=null&&F.lat!==''?`${(+F.lat).toFixed(4)}, ${(+F.lng).toFixed(4)} ${F.loc_text||''}`:F.loc_text||'—']];
+ return `<table style="width:100%;font-size:16px">${rows.map(([k,v])=>`<tr><td style="color:#666;width:40%">${t(k)}</td><td>${esc(v)||'—'}</td></tr>`).join('')}</table>${!adm&&S.step===5?`<div class="thumbs">${F.photos.map(p=>`<img src="${p}" alt="">`).join('')}</div><div class="row"><button class="sec sm" data-act="edit" data-s="0">${t('edit')} ✎</button></div>`:''}`}
+function timeline(r){const idx={submitted:0,verification:1,inspection:2,review:3,approved:4,rejected:4}[r.status],last=r.status==='rejected'?'rejected':r.status==='approved'?'approved':'decision';
+ return `<ol class="tl">${['submitted','verification','inspection','review',last].map((k,i)=>`<li class="${i<=idx?'d':''} ${i===idx?'c':''}">${t(k)}</li>`).join('')}</ol>`}
+function render(){document.documentElement.lang=S.lang;$('#lang').value=S.lang;const tv=($('#txt')||{}).value,fo=document.activeElement&&document.activeElement.id==='txt';$('#app').innerHTML=V[S.screen]();const ti=$('#txt');if(ti&&tv){ti.value=tv;if(fo)ti.focus()}const l=$('#l2');if(l)l.value=S.lang;const c=$('#chat');if(c)c.scrollTop=c.scrollHeight}
+/* ---------- validation ---------- */
+function check(step){const F=S.F,e={},r=(k,m)=>{if(!String(F[k]??'').trim())e[k]=m||t(k)+' ?'};
+ if(step===0){r('name');if(!/^[6-9]\d{9}$/.test(String(F.mobile||'')))e.mobile=t('mobile')}
+ if(step===1){r('village');r('taluka');r('district')}
+ if(step===2){r('crop');if(!(+F.area>0&&+F.area<=1000))e.area=t('area');if(!F.disaster)e.disaster=t('disaster')+' ?';const d=new Date(F.event_date);if(!F.event_date||isNaN(d)||d>Date.now())e.event_date=t('date');if(F.damage===''||F.damage==null||+F.damage<0||+F.damage>100)e.damage=t('damage')+' 0-100'}
+ if(step===5&&!S.confirmed)e.confirm=t('confirm');return e}
+const compress=f=>new Promise((ok,no)=>{if(!/^image\/(jpeg|png|webp)$/.test(f.type)&&!f.type.startsWith('image/'))return no(new Error('Image only'));const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>no(new Error('Could not read image'));i.src=u});
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(f)S.F[f]=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.enter)ACT[e.target.dataset.enter]()});
+document.addEventListener('change',async e=>{const a=e.target.dataset.act;if(a==='lang'){S.lang=e.target.value;render()}if(a==='chk')S.confirmed=e.target.checked;if(a==='auto')S.auto=e.target.checked;
+ if(a==='photo'&&e.target.files[0]){if(S.F.photos.length>=3){S.err.photos='Max 3';return render()}try{S.F.photos.push(await compress(e.target.files[0]));S.err={}}catch(x){S.err={photos:x.message}}render()}});
+$('#lang').addEventListener('change',e=>{S.lang=e.target.value;render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT'||b.tagName==='LABEL'&&!b.dataset.act)return;const f=ACT[b.dataset.act];if(f)f(b.dataset,b)});
+const ACT={go:d=>{if(d.to==='schemes')loadSchemes();if(d.to==='track'){S.track=null}go(d.to)},
+ startReport(){S.F={insured:'unsure',photos:[]};S.chat=[{r:'a',x:A('hi')}];S.await=null;S.stage=null;S.step=0;S.err={};S.confirmed=false;go('voice');speak(A('hi'),true)},
+ mic:toggleMic,send(){const i=$('#txt');const v=i.value;i.value='';onUser(v)},say:d=>speak(d.x),stopSay:()=>speechSynthesis&&speechSynthesis.cancel(),
+ toForm(){enterForm('')},
+ next(){const e=check(S.step);S.err=e;if(Object.keys(e).length)return render();S.step++;render();scrollTo(0,0);speak(t('p'+S.step))},prev(){S.err={};if(S.step===0)return go('voice');S.step--;render();speak(t('p'+S.step))},edit:d=>{S.step=+d.s;render()},
+ readStep(){speak(t('p'+S.step))},rmPhoto:d=>{S.F.photos.splice(+d.i,1);render()},
+ gps(){if(!navigator.geolocation){flash('bad',t('locFail'));return render()}navigator.geolocation.getCurrentPosition(p=>{S.F.lat=p.coords.latitude;S.F.lng=p.coords.longitude;S.msg=null;render()},()=>{flash('bad',t('locFail'));render()},{timeout:10000})},
+ async submit(){const e=check(5);S.err=e;if(Object.keys(e).length)return render();S.busy=true;render();
+  try{const r=await api('/api/reports',{method:'POST',body:JSON.stringify(S.F)});S.done=r.id;S.busy=false;S.created=S.F;go('success');speak(t('done')+'. '+t('yourId')+': '+r.id.replace(/-/g,' ').split('').join(' '))}
+  catch(x){S.busy=false;S.err={};if(x.fields){S.step=['name','mobile'].some(k=>x.fields[k])?0:['village','taluka','district'].some(k=>x.fields[k])?1:x.fields.photos?3:x.fields.location?4:2;S.err=x.fields}flash('bad',x.message);render()}},
+ async pdf(){await printById(S.done)},async pdfR(d){await printById(d.id)},
+ trackDone(){S.tq=S.done;go('track');ACT.search()},
+ async search(){const q=($('#tq')||{}).value||S.tq||'';S.tq=q;if(!q.trim()){flash('bad',t('trackQ'));return render()}S.track='load';S.msg=null;render();
+  try{S.track=(await api('/api/reports/track?q='+encodeURIComponent(q))).reports}catch(x){S.track=null;flash('bad',x.message)}render()},
+ async login(){try{S.adm=(await api('/api/admin/login',{method:'POST',body:JSON.stringify({username:$('#au').value,password:$('#ap').value})})).token;await loadAdmin()}catch(x){flash('bad',x.message);render()}},
+ logout(){S.adm=null;go('home')},adminHome:()=>loadAdmin(),
+ detail(d){S.sel=S.reps.find(r=>r.id===d.id);go('detail')},
+ async setStatus(){try{S.sel=await api(`/api/admin/reports/${S.sel.id}/status`,{method:'PATCH',body:JSON.stringify({status:$('#st').value})});S.sel.photos=S.sel.photos||[];flash('ok',t('updated'));render()}catch(x){flash('bad',x.message);render()}}};
+async function loadAdmin(){try{const[s,r]=await Promise.all([api('/api/admin/stats'),api('/api/admin/reports')]);S.stats=s;S.reps=r.reports;go('admin')}catch(x){if(x.status===401)S.adm=null;flash('bad',x.message);go(S.adm?'admin':'adminLogin',{msg:{c:'bad',m:x.message}})}}
+async function loadSchemes(){S.sch=null;S.err={};try{S.sch=(await api('/api/schemes')).schemes}catch(x){S.err={sch:x.message}}render()}
+async function printById(id){try{const r=(await api('/api/reports/track?q='+encodeURIComponent(id))).reports[0];if(!r)throw new Error(t('none'));
+ const rows=[['Tracking ID',r.id],['Submitted',new Date(r.created_at).toLocaleString()],['Farmer',r.name],['Mobile',r.mobile],['Location',`${r.village}, ${r.taluka}, ${r.district}`],['GPS',r.lat!=null?`${r.lat}, ${r.lng}`:'—'],['Place note',r.loc_text||'—'],['Crop',r.crop],['Area (acres)',r.area],['Disaster',t(r.disaster)],['Event date',r.event_date],['Reported damage',r.damage+'%'],['Insurance','('+r.insured+')'],['Status',t(r.status)]];
+ $('#printArea').innerHTML=`<h1>KRISHI.AI — Prototype report for review</h1><p><b>This is NOT an official government submission, assessment or approval, and does not guarantee compensation.</b>${r.is_sample?' SAMPLE DATA.':''}</p><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%">${rows.map(([a,b])=>`<tr><td><b>${a}</b></td><td>${esc(b)}</td></tr>`).join('')}</table><h3>Photos (${r.photos.length})</h3>${r.photos.map(p=>`<img src="${esc(p)}">`).join('')||'<p>None</p>'}<h3>Preliminary AI observation</h3><p>${esc(r.ai_note||'None generated.')} Any AI observation is preliminary and subject to official verification.</p>`;
+ const imgs=[...document.querySelectorAll('#printArea img')];await Promise.all(imgs.map(i=>i.complete?1:new Promise(o=>{i.onload=i.onerror=o})));print()}catch(x){flash('bad',x.message);render()}}
+render();
+</script></body></html>

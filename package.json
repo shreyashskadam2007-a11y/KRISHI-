@@ -1,0 +1,3 @@
+{ "name": "krishi-ai", "version": "0.1.0", "private": true, "description": "KRISHI.AI prototype: voice-first crop damage reporting (zero npm dependencies)",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node --disable-warning=ExperimentalWarning server.js", "test": "node --disable-warning=ExperimentalWarning test.js" } }
